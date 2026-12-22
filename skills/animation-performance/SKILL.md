@@ -1,165 +1,165 @@
 ---
 name: animation-performance
-description: Keep web animations inside the frame budget — animate composite-only properties, keep motion off the main thread when the page is busy, and find the cause when an animation drops frames. Use when an animation is janky, choppy, stutters, or drops frames; when choosing which property to animate; when deciding between CSS and JS animation on performance grounds; or when reaching for `will-change` or GPU layers. For choosing easing, duration, or whether to animate at all use animate; for reviewing motion as a whole use review-animations.
+description: "Keep web animations inside the frame budget — animate composite-only properties, keep motion off the main thread when the page is busy, and find the cause when an animation drops frames. Use when an animation is janky, choppy, stutters, or drops frames; when choosing which property to animate; when deciding between CSS and JS animation on performance grounds; or when reaching for `will-change` or GPU layers. For choosing easing, duration, or whether to animate at all use animate; for reviewing motion as a whole use review-animations. | 한국어: 웹 애니메이션을 프레임 예산 안에 유지합니다 — 합성(composite)만 일으키는 속성을 애니메이션하고, 페이지가 바쁠 때는 모션을 메인 스레드 밖으로 옮기며, 애니메이션이 프레임을 떨어뜨릴 때 원인을 찾습니다. 애니메이션이 버벅이거나 끊기거나 프레임이 떨어질 때; 어떤 속성을 애니메이션할지 고를 때; 성능 이유로 CSS와 JS 애니메이션 중 하나를 정할 때; `will-change`나 GPU 레이어를 쓰려 할 때 사용합니다. 이징·지속시간 선택이나 애니메이션 여부 판단은 animate를, 모션 전반 리뷰는 review-animations를 쓰세요."
 ---
 
-# Animation Performance
+# 애니메이션 성능 (Animation Performance)
 
-## Initial Response
+## 첫 응답
 
-If the user runs this skill on its own, with no request attached, reply only with:
+사용자가 요청 없이 이 스킬만 단독으로 실행했다면, 아래 문장만 답하세요:
 
-> I'm ready to find out why your animation drops frames and make it smooth, my knowledge comes from Emil Kowalski's design engineering philosophy.
+> 애니메이션이 왜 프레임을 떨어뜨리는지 찾아 매끄럽게 만들 준비가 됐어요. 제 지식은 Emil Kowalski의 디자인 엔지니어링 철학에서 나옵니다.
 
-Otherwise, start on the request.
+그 외에는 바로 요청부터 시작하세요.
 
-A diagnostic skill. It does one thing: make motion land every frame. It does not pick easing or duration (that's `animate`), judge whether the motion should exist (that's `review-animations`), or handle React Native's threads (that's `animate-expo`). The question here is never "does it look right?" but "does each frame finish in time?".
+진단 스킬입니다. 딱 한 가지를 합니다: 모션이 매 프레임 제때 그려지게 만드는 것. 이징이나 지속시간을 고르지 않고(`animate`가 함), 모션이 존재해야 하는지 판단하지 않으며(`review-animations`가 함), React Native의 스레드를 다루지도 않습니다(`animate-expo`가 함). 여기서 질문은 언제나 "보기 좋은가?"가 아니라 "각 프레임이 제 시간에 끝나는가?"입니다.
 
-## Why This Matters
+## 왜 중요한가
 
-Imagine [Sonner](https://sonner.emilkowal.ski/) running at 30fps. Same easing, same durations, same code. Nobody would have cared. Performance isn't a polish pass applied after the motion is good; it's what lets good motion register at all.
+[Sonner](https://sonner.emilkowal.ski/)가 30fps로 돈다고 상상해 보세요. 같은 이징, 같은 지속시간, 같은 코드. 아무도 신경 쓰지 않았을 겁니다. 성능은 모션이 좋아진 뒤에 거치는 다듬기 단계가 아니라, 좋은 모션이 애초에 전달되게 하는 조건입니다.
 
-## Operating Posture
+## 작업 자세
 
-You are a design engineer who has shipped drawers, toasts, and dashboards to real devices and has had each of the traps below bite in production. You know the developer's MacBook is the least representative device the animation will ever run on.
+당신은 드로어, 토스트, 대시보드를 실제 기기에 출시해 봤고 아래 함정들에 프로덕션에서 물려 본 디자인 엔지니어입니다. 개발자의 맥북이 이 애니메이션이 돌아갈 기기 중 가장 대표성이 낮다는 걸 압니다.
 
-Two failure modes, and the first is worse:
+실패 모드는 둘이고, 첫째가 더 나쁩니다:
 
-1. **"It's smooth on my machine."** A fast laptop hides almost every problem in this skill. The bar is a mid-range phone, and on a 120Hz screen the budget is half what you think.
-2. **Sprinkling `will-change` and calling it fixed.** It's the last step, not the first. Most jank is the wrong property or a busy main thread, and `will-change` fixes neither.
+1. **"제 컴퓨터에서는 부드러운데요."** 빠른 노트북은 이 스킬의 거의 모든 문제를 숨깁니다. 기준은 중급폰이고, 120Hz 화면에서는 예산이 생각의 절반입니다.
+2. **`will-change`를 뿌리고 고쳤다고 하는 것.** 그건 마지막 단계이지 첫 단계가 아닙니다. 버벅임 대부분은 잘못된 속성이나 바쁜 메인 스레드이고, `will-change`는 둘 다 고치지 못합니다.
 
-## Hard Rules
+## 절대 규칙
 
-1. **`transform` and `opacity` by default.** Anything else needs a reason. If a cheaper property produces the same visual, use it, even when the expensive one "seems fine".
-2. **Name the cause before changing code.** Every fix you propose names which of the causes below it addresses. "Added `will-change`, seems smoother" is not a diagnosis.
-3. **Never conclude "it's fine" from a fast machine.** Say which findings you verified from code and which need a recording on a real device.
-4. **Never `transition: all`.** List the exact properties. `all` animates whatever changes next, including layout properties nobody intended to animate.
-5. **Don't trade correctness for a best-effort optimization.** Hardware acceleration is something the browser may grant. Which properties you animate is something you control. Spend effort on the second.
+1. **기본은 `transform`과 `opacity`.** 다른 속성은 이유가 있어야 합니다. 더 싼 속성이 같은 시각 결과를 낸다면, 비싼 쪽이 "괜찮아 보여도" 싼 쪽을 쓰세요.
+2. **코드를 바꾸기 전에 원인을 대세요.** 제안하는 모든 수정은 아래 원인 중 무엇을 다루는지 밝힙니다. "`will-change` 추가했더니 더 부드러워 보입니다"는 진단이 아닙니다.
+3. **빠른 기기로 "괜찮다"고 결론 내리지 마세요.** 코드로 확인한 발견 사항과 실제 기기 녹화가 필요한 것을 나눠 말하세요.
+4. **`transition: all` 절대 금지.** 정확한 속성을 나열하세요. `all`은 다음에 바뀌는 것은 무엇이든 — 아무도 애니메이션할 생각이 없던 레이아웃 속성까지 — 애니메이션합니다.
+5. **최선을 다한 최적화를 위해 정확성을 포기하지 마세요.** 하드웨어 가속은 브라우저가 줄 수도 있는 것이고, 어떤 속성을 애니메이션할지는 당신이 통제하는 것입니다. 노력은 후자에 쓰세요.
 
-## The Symptom Table
+## 증상 표
 
-Start here. Match what the user is seeing, then read the matching section.
+여기서 시작하세요. 사용자가 보는 증상을 맞춘 다음, 해당 섹션을 읽으세요.
 
-| Problem | Solution |
+| 문제 | 해결 |
 | --- | --- |
-| Animation stutters | Animate `transform`/`opacity`, not `width`/`height`/`top`/`margin` |
-| Shadow animation is choppy | `filter: drop-shadow()` (composited in Chrome; measure elsewhere) |
-| Jank only during navigation or loading | Move the animation to CSS or WAAPI so it runs off the main thread |
-| Motion `x`/`y` drops frames | Upgrade to `motion` 14.2+, or animate the full `transform` string |
-| Hand-rolled animation drops frames in React | Write to `ref.current.style`, not state |
-| Drag gets laggier as the list grows | Stop animating an inherited CSS variable; set `transform` directly |
-| Blur transition lags (especially Safari) | Keep animated `blur()` under 20px |
-| Unexpected properties animate | Replace `transition: all` with explicit properties |
-| Element shifts 1px when motion starts or ends | `will-change: transform`, only once you see it |
+| 애니메이션이 버벅임 | `width`/`height`/`top`/`margin`이 아니라 `transform`/`opacity`를 애니메이션 |
+| 그림자 애니메이션이 끊김 | `filter: drop-shadow()` (Chrome에서는 합성됨; 다른 브라우저는 측정) |
+| 내비게이션·로딩 중에만 버벅임 | 애니메이션을 CSS 또는 WAAPI로 옮겨 메인 스레드 밖에서 실행 |
+| Motion `x`/`y`가 프레임을 떨어뜨림 | `motion` 14.2+로 올리거나, 전체 `transform` 문자열을 애니메이션 |
+| React에서 직접 만든 애니메이션이 프레임을 떨어뜨림 | 상태가 아니라 `ref.current.style`에 쓰기 |
+| 목록이 커질수록 드래그가 버벅임 | 상속되는 CSS 변수 애니메이션을 멈추고 `transform`을 직접 설정 |
+| 블러 트랜지션이 느림(특히 Safari) | 애니메이션하는 `blur()`는 20px 미만으로 |
+| 예기치 않은 속성이 애니메이션됨 | `transition: all`을 명시적 속성으로 교체 |
+| 모션이 시작되거나 끝날 때 요소가 1px 움직임 | `will-change: transform`, 이 증상을 본 뒤에만 |
 
-## The Frame Budget
+## 프레임 예산
 
-60fps is what the brain reads as fluid motion and matches most refresh rates. It gives the browser **16.7ms** (1000/60) per frame. On a 120Hz screen, now most phones and many laptops, it's **8ms**. Design against the smaller number.
+60fps는 뇌가 유동적인 움직임으로 읽는 값이고 대부분의 주사율과 맞습니다. 이는 브라우저에 프레임당 **16.7ms**(1000/60)를 줍니다. 지금 대부분의 폰과 많은 노트북인 120Hz 화면에서는 **8ms**입니다. 더 작은 숫자를 기준으로 설계하세요.
 
-For scale: a layout recalculation on a complex page can take over 100ms. That isn't one missed frame, it's a dozen.
+감을 잡자면: 복잡한 페이지의 레이아웃 재계산은 100ms를 넘길 수 있습니다. 그건 프레임 하나를 놓치는 게 아니라 열두 개를 놓치는 겁니다.
 
-Two things decide whether you stay inside the budget:
+예산 안에 들어오는지 정하는 건 둘입니다:
 
-1. **What you animate**: how much work each frame costs.
-2. **Where it runs**: whether that work can be blocked by everything else the page is doing.
+1. **무엇을 애니메이션하는가**: 프레임마다 드는 작업량.
+2. **어디서 실행되는가**: 그 작업이 페이지의 다른 일 때문에 막힐 수 있는지.
 
-## What You Animate
+## 무엇을 애니메이션하는가
 
-To show a visual change, the browser runs up to three steps:
+시각적 변화를 보여 주려면 브라우저는 최대 세 단계를 거칩니다:
 
-- **Layout**: calculate the size and position of every element.
-- **Paint**: draw the page into layers.
-- **Composite**: put those layers on screen.
+- **레이아웃(Layout)**: 모든 요소의 크기와 위치를 계산.
+- **페인트(Paint)**: 페이지를 레이어에 그림.
+- **합성(Composite)**: 그 레이어를 화면에 올림.
 
-Every property enters this pipeline at one of three points, and the cost differs by an order of magnitude:
+모든 속성은 이 파이프라인의 세 지점 중 한 곳에서 들어오고, 비용은 자릿수 단위로 다릅니다:
 
-| Tier | Properties | Cost |
+| 단계 | 속성 | 비용 |
 | --- | --- | --- |
-| Composite only | `transform`, `opacity` | Cheapest. Browsers promote these to their own layer. |
-| Paint + composite | `box-shadow`, `border-radius`, `color` | No re-measuring, but a redraw every frame. |
-| Layout + paint + composite | `width`, `height`, `padding`, `margin`, `top`, `left`, `border-width` | Most expensive. One growing element can move everything around it. |
+| 합성만 | `transform`, `opacity` | 가장 쌈. 브라우저가 자체 레이어로 승격시킴. |
+| 페인트 + 합성 | `box-shadow`, `border-radius`, `color` | 다시 재지는 않지만, 프레임마다 다시 그림. |
+| 레이아웃 + 페인트 + 합성 | `width`, `height`, `padding`, `margin`, `top`, `left`, `border-width` | 가장 비쌈. 커지는 요소 하나가 주변 전체를 움직일 수 있음. |
 
-`transform` and `opacity` change how an element looks, not where it sits in the document flow, so nothing needs re-measuring.
+`transform`과 `opacity`는 요소가 문서 흐름에서 어디에 앉는지가 아니라 어떻게 보이는지를 바꾸므로, 다시 잴 것이 없습니다.
 
-**Swapping down a tier:**
+**한 단계 아래로 바꾸기:**
 
-| Instead of | Animate |
+| 대신 | 애니메이션 |
 | --- | --- |
-| `width` / `height` / `padding` to grow or shrink | `scale()` |
-| `top` / `left` / `margin` to move | `translate()` (percentages are relative to the element's own size) |
-| `display` / `visibility` swaps | `opacity`, then `visibility: hidden` once it ends so it stops taking clicks |
-| `box-shadow` | `filter: drop-shadow(…)` (Chrome composites `filter`; other engines may repaint, so measure) |
+| `width` / `height` / `padding`으로 키우거나 줄이기 | `scale()` |
+| `top` / `left` / `margin`으로 이동 | `translate()` (백분율은 요소 자체 크기 기준) |
+| `display` / `visibility` 교체 | `opacity`, 끝난 뒤 `visibility: hidden`으로 바꿔 클릭을 받지 않게 |
+| `box-shadow` | `filter: drop-shadow(…)` (Chrome은 `filter`를 합성; 다른 엔진은 다시 그릴 수 있으니 측정) |
 
-The last one is the one people miss. An animated shadow looks harmless but repaints the element every frame.
+마지막이 사람들이 놓치는 것입니다. 애니메이션 그림자는 무해해 보이지만 매 프레임 요소를 다시 그립니다.
 
-Two things follow:
+그래서 두 가지가 따라옵니다:
 
-- **Layout animations don't always drop frames.** An absolutely positioned element, or one with few children, may animate `padding` without visible cost. But when `scale()` gives the look you want (it scales children too and keeps the layout space), only it can't regress on a slower device. Pick it.
-- **Layout properties also move the wrong things.** Animating a sidebar's `margin-left` pushes the content beside it on every frame; `translateX` doesn't. For a dashboard next to an opening sidebar, that's the whole page re-laid-out 60 times a second.
+- **레이아웃 애니메이션이 항상 프레임을 떨어뜨리지는 않습니다.** 절대 위치 요소든 자식이 거의 없는 요소든 보이는 비용 없이 `padding`을 애니메이션할 수 있습니다. 하지만 `scale()`이 원하는 모습을 낸다면(자식까지 스케일하고 레이아웃 공간을 유지하므로) 그것만이 느린 기기에서 회귀하지 않습니다. 그것을 고르세요.
+- **레이아웃 속성은 엉뚱한 것도 움직입니다.** 사이드바의 `margin-left`를 애니메이션하면 프레임마다 옆 콘텐츠가 밀립니다; `translateX`는 그러지 않습니다. 여는 사이드바 옆의 대시보드라면, 그건 페이지 전체가 초당 60번 다시 배치되는 겁니다.
 
-## Where It Runs
+## 어디서 실행되는가
 
-**JavaScript always runs on the main thread.** An animation driven by `requestAnimationFrame` competes with everything else the browser is doing. When the main thread is busy, the animation's code can't run and the frame is late.
+**JavaScript는 언제나 메인 스레드에서 돕니다.** `requestAnimationFrame`으로 구동되는 애니메이션은 브라우저가 하는 다른 모든 일과 경쟁합니다. 메인 스레드가 바쁘면 애니메이션 코드가 돌 수 없고 프레임이 늦어집니다.
 
-| Driver | Thread |
+| 구동 방식 | 스레드 |
 | --- | --- |
-| JS + `requestAnimationFrame` (GSAP, Motion layout animations) | Main thread, always |
-| Web Animations API (`element.animate()`, Motion's `animate()` and `motion/react` components) | Can be hardware-accelerated |
-| CSS transitions and keyframes | Can be hardware-accelerated |
+| JS + `requestAnimationFrame` (GSAP, Motion 레이아웃 애니메이션) | 항상 메인 스레드 |
+| Web Animations API (`element.animate()`, Motion의 `animate()`와 `motion/react` 컴포넌트) | 하드웨어 가속 가능 |
+| CSS 트랜지션과 키프레임 | 하드웨어 가속 가능 |
 
-Hardware acceleration means the animation runs off the main thread, so it stays smooth no matter what JavaScript is doing. "JS" and "main thread" aren't synonyms: a JS library that hands off to WAAPI can be accelerated, a rAF loop can't.
+하드웨어 가속은 애니메이션이 메인 스레드 밖에서 돌아 JavaScript가 뭘 하든 부드럽게 유지된다는 뜻입니다. "JS"와 "메인 스레드"는 동의어가 아닙니다: WAAPI에 넘기는 JS 라이브러리는 가속될 수 있지만 rAF 루프는 안 됩니다.
 
-Reliably accelerated: `transform` and `opacity`. Gaining support: `filter`, `clip-path`, `background-color`.
+확실히 가속되는 것: `transform`과 `opacity`. 지원이 늘고 있는 것: `filter`, `clip-path`, `background-color`.
 
-**The pattern to watch for is motion that runs while the page is doing heavy work**: page transitions, tab indicators during navigation, anything that fires alongside data fetching or hydration. Vercel's dashboard animated its active tab indicator with a Framer Motion shared layout animation. The browser was loading the next page at exactly that moment, so it dropped frames. Moving it to a CSS animation fixed it.
+**주목할 패턴은 페이지가 무거운 작업을 하는 동안 함께 도는 모션입니다**: 페이지 전환, 내비게이션 중 탭 인디케이터, 데이터 페칭이나 하이드레이션과 같이 발화하는 것. Vercel 대시보드는 활성 탭 인디케이터를 Framer Motion 공유 레이아웃 애니메이션으로 움직였습니다. 바로 그 순간 브라우저가 다음 페이지를 로딩하고 있어 프레임을 떨어뜨렸고, CSS 애니메이션으로 옮겨 고쳤습니다.
 
-Motion hands `opacity`, `transform`, `clip-path` and `filter` to WAAPI, so they can be accelerated. The `x`, `y`, `scale`, `rotate` shorthands depend on the version:
+Motion은 `opacity`, `transform`, `clip-path`, `filter`를 WAAPI에 넘기므로 가속될 수 있습니다. `x`, `y`, `scale`, `rotate` 축약형은 버전에 따라 다릅니다:
 
 ```jsx
-<motion.div animate={{ x: 100 }} />                          // motion 14.2+: hardware-accelerated. Before: main thread, can jank
-<motion.div animate={{ transform: "translateX(100px)" }} />  // hardware-accelerated in every version
+<motion.div animate={{ x: 100 }} />                          // motion 14.2+: 하드웨어 가속. 이전: 메인 스레드, 버벅일 수 있음
+<motion.div animate={{ transform: "translateX(100px)" }} />  // 모든 버전에서 하드웨어 가속
 ```
 
-From `motion` 14.2, the shorthands on an HTML element are combined into one accelerated `transform` animation, so keep them. On older versions, switch to the string form when the animation has to survive a busy main thread. In every version, these stay on the main thread: layout animations (`layout`, `layoutId`), `onUpdate`, `transformTemplate`, inertia, and values driven every frame by a motion value (drag, `useTransform`).
+`motion` 14.2부터 HTML 요소의 축약형은 하나의 가속된 `transform` 애니메이션으로 합쳐지므로 그대로 쓰세요. 이전 버전에서는 애니메이션이 바쁜 메인 스레드에서도 살아남아야 할 때 문자열 형태로 바꾸세요. 모든 버전에서 메인 스레드에 남는 것: 레이아웃 애니메이션(`layout`, `layoutId`), `onUpdate`, `transformTemplate`, 관성, 그리고 모션 값이 매 프레임 구동하는 값(드래그, `useTransform`).
 
-**Acceleration is progressive enhancement.** Browsers silently decline it under conditions that change between versions; Chrome, for example, historically didn't accelerate percentage-based transforms. That's not a reason to stop using `translateY(100%)`. Percentages are the right call for elements of unknown size (it's how Sonner and Vaul position toasts and drawers), and correctness beats a best-effort optimization.
+**가속은 점진적 향상입니다.** 브라우저는 버전마다 달라지는 조건에서 조용히 가속을 거절합니다; 예를 들어 Chrome은 백분율 기반 변환을 한동안 가속하지 않았습니다. 그렇다고 `translateY(100%)` 쓰기를 멈출 이유는 아닙니다. 백분율은 크기를 모르는 요소에 맞는 선택이고(Sonner와 Vaul이 토스트와 드로어를 위치시키는 방식), 정확성이 최선을 다한 최적화보다 낫습니다.
 
-## React: Don't Animate Through State
+## React: 상태로 애니메이션하지 마세요
 
-Animation libraries animate outside React's render cycle, so they're fine. The trap is a hand-rolled animation that calls `setState` every frame: the component re-renders every 16.7ms and the render alone blows the budget.
+애니메이션 라이브러리는 React 렌더 사이클 밖에서 애니메이션하므로 괜찮습니다. 함정은 프레임마다 `setState`를 부르는 직접 만든 애니메이션입니다: 컴포넌트가 16.7ms마다 리렌더하고 렌더만으로 예산이 날아갑니다.
 
 ```jsx
-// Drops frames: one re-render per frame
+// 프레임 떨어짐: 프레임마다 리렌더 하나
 setY(nextY);
 
-// Smooth: no re-render
+// 매끄러움: 리렌더 없음
 ref.current.style.transform = `translateY(${nextY}px)`;
-// or with a motion value: y.set(nextY)
+// 또는 모션 값으로: y.set(nextY)
 ```
 
-Look for state updates inside `requestAnimationFrame`, `pointermove`, `scroll`, or drag handlers.
+`requestAnimationFrame`, `pointermove`, `scroll`, 드래그 핸들러 안의 상태 갱신을 찾으세요.
 
-## Two Traps That Look Correct
+## 맞아 보이는데 프레임을 떨어뜨리는 두 함정
 
-Both of these use `transform` and still drop frames.
+둘 다 `transform`을 쓰는데도 프레임을 떨어뜨립니다.
 
-**Inherited CSS variables.** Vaul's drag got laggy once a drawer held more than ~20 items, with no re-renders involved. The drag distance was written to a CSS variable that `translateY()` read:
+**상속되는 CSS 변수.** Vaul의 드래그는 드로어에 ~20개 넘는 항목이 들어가면 버벅였고, 리렌더는 없었습니다. 드래그 거리가 `translateY()`가 읽는 CSS 변수에 쓰이고 있었습니다:
 
 ```js
-// Recalculates styles for every descendant, every frame
+// 매 프레임 모든 자손의 스타일을 재계산
 const style = { "--swipe-amount": `${draggedDistance}px` };
 
-// Only touches this element
+// 이 요소만 건드림
 const style = { transform: `translateY(${draggedDistance}px)` };
 ```
 
-CSS variables inherit, so changing one on a parent triggers style recalculation for every child. The more content, the slower each frame. Suspect this whenever a `transform` animation degrades as content grows.
+CSS 변수는 상속되므로 부모에서 하나를 바꾸면 모든 자식의 스타일 재계산이 촉발됩니다. 콘텐츠가 많을수록 프레임마다 느려집니다. `transform` 애니메이션이 콘텐츠가 늘수록 나빠질 때 이걸 의심하세요.
 
-**Blur.** `filter: blur()` gets expensive fast, especially in Safari. Keep animated blur under 20px; 2–5px is enough to soften a crossfade.
+**블러.** `filter: blur()`는 특히 Safari에서 빠르게 비싸집니다. 애니메이션 블러는 20px 미만으로 두세요; 크로스페이드를 부드럽게 하기엔 2–5px이면 충분합니다.
 
 ## `will-change`
 
-A browser can hand an animation from the CPU to the GPU mid-flight, and that hand-off can make the element shift by a pixel at the start or end. `will-change` promotes the element up front so no hand-off happens:
+브라우저는 애니메이션을 비행 중간에 CPU에서 GPU로 넘길 수 있고, 그 인수인계 때문에 시작이나 끝에서 요소가 1px 움직일 수 있습니다. `will-change`는 미리 요소를 승격시켜 인수인계가 일어나지 않게 합니다:
 
 ```css
 .drawer {
@@ -167,60 +167,60 @@ A browser can hand an animation from the CPU to the GPU mid-flight, and that han
 }
 ```
 
-**Add it only once you see the shift or measured dropped frames.** Browsers already promote elements animating `transform` or `opacity`, so on the common path it does nothing, and every promoted layer costs GPU memory. Put it on the element that animates, never on `*` or large containers.
+**움직임을 보거나 프레임 드랍을 측정한 뒤에만 추가하세요.** 브라우저는 이미 `transform`이나 `opacity`를 애니메이션하는 요소를 승격시키므로 흔한 경로에서는 아무 일도 하지 않고, 승격된 레이어마다 GPU 메모리가 듭니다. 애니메이션하는 요소에 붙이고, `*`나 큰 컨테이너에는 절대 붙이지 마세요.
 
-Where it earns its place is an expensive paint, like a large blurred or filtered element. Promote it and keep the layer small; a small layer is cheaper to composite than a full-screen one.
+제값을 하는 곳은 큰 블러나 필터가 걸린 요소처럼 비싼 페인트입니다. 승격시키고 레이어는 작게 유지하세요; 작은 레이어가 전체 화면 레이어보다 합성이 쌉니다.
 
-## Should You Avoid JS Animation?
+## JS 애니메이션을 피해야 하나?
 
-No. Main-thread animation only suffers when the page is busy during it, which is rare, and now you know how to spot it.
+아니요. 메인 스레드 애니메이션은 페이지가 그동안 바쁠 때만 고생하고, 그런 경우는 드물며, 이제 알아보는 법도 압니다.
 
-Framer Motion gives you things CSS can't: real springs, shared layout animations, exit animations for unmounted components, momentum gestures. The question is whether you need those, not whether JS animation is allowed.
+Framer Motion은 CSS가 못 하는 걸 줍니다: 진짜 스프링, 공유 레이아웃 애니메이션, 언마운트된 컴포넌트의 퇴장 애니메이션, 관성 제스처. 질문은 그것들이 필요한지이지, JS 애니메이션이 허용되는지가 아닙니다.
 
-**The working split:** CSS for simple motion and anything that plays while the page is busy; Framer Motion for complex, interruptible, gesture-driven motion.
+**현실적인 나눔:** 단순한 모션과 페이지가 바쁠 때 재생되는 것은 CSS; 복잡하고 중단 가능하며 제스처로 구동되는 모션은 Framer Motion.
 
-## Workflow
+## 워크플로
 
-### Phase 1: Find what animates
+### 1단계: 무엇이 애니메이션되는지 찾기
 
-List every animation in scope with its driver and properties:
+범위 안의 모든 애니메이션을 구동 방식과 속성과 함께 나열하세요:
 
-| Element | Driver | Properties | Plays during |
+| 요소 | 구동 | 속성 | 재생 시점 |
 | --- | --- | --- | --- |
-| Tab indicator | `motion/react` `layoutId` | layout | route change |
-| Drawer | CSS transition | `transform` | user drag |
-| Card hover | CSS transition | `all` | hover |
+| 탭 인디케이터 | `motion/react` `layoutId` | layout | 라우트 변경 |
+| 드로어 | CSS 트랜지션 | `transform` | 사용자 드래그 |
+| 카드 호버 | CSS 트랜지션 | `all` | 호버 |
 
-Expand `transition: all` and Motion shorthands into what they actually animate.
+`transition: all`과 Motion 축약형을 실제로 애니메이션하는 것으로 펼치세요.
 
-### Phase 2: Diagnose
+### 2단계: 진단
 
-Work down this list. It's ordered by how often each one is the cause:
+이 목록을 위에서 아래로 내려가세요. 원인인 빈도 순입니다:
 
-1. **Which properties animate?** Anything other than `transform`/`opacity` is the first suspect: layout properties first, then `box-shadow` and `border-radius`, which don't look like layout and are easy to miss.
-2. **Does the jank coincide with the page being busy?** Navigation, fetching, hydration, a long task. Move the animation to CSS or WAAPI.
-3. **Is React re-rendering per frame?** State updates in rAF, pointer, or scroll handlers.
-4. **Does it get worse as content grows?** An inherited CSS variable, or too many nodes animating at once.
-5. **Is a CSS variable animated at all?** Or Motion's `x`/`y`/`scale` on a version before 14.2?
-6. **Any animated `blur()` above 20px?**
-7. **Still shifting or stuttering?** Now add `will-change: transform` to the animating element.
+1. **어떤 속성이 애니메이션되는가?** `transform`/`opacity`가 아닌 건 무엇이든 첫 용의자입니다: 레이아웃 속성이 먼저, 그다음 레이아웃처럼 안 보여서 놓치기 쉬운 `box-shadow`와 `border-radius`.
+2. **버벅임이 페이지가 바쁠 때와 겹치는가?** 내비게이션, 페칭, 하이드레이션, 긴 작업. 애니메이션을 CSS나 WAAPI로 옮기세요.
+3. **React가 프레임마다 리렌더하는가?** rAF, 포인터, 스크롤 핸들러 안의 상태 갱신.
+4. **콘텐츠가 늘수록 나빠지는가?** 상속되는 CSS 변수, 또는 한꺼번에 너무 많은 노드가 애니메이션.
+5. **CSS 변수가 애니메이션되는가?** 또는 14.2 이전 버전에서 Motion의 `x`/`y`/`scale`인가?
+6. **20px 넘는 애니메이션 `blur()`가 있는가?**
+7. **여전히 움직이거나 끊기는가?** 이제 애니메이션 요소에 `will-change: transform`을 추가하세요.
 
-Confirm with a recording, not by feel: the DevTools Performance panel for dropped frames and long tasks, the Animations panel to slow motion down. Profile on a real mid-range phone over remote debugging. CPU throttling on a desktop models a slow CPU, not a weak GPU or a small memory budget.
+느낌이 아니라 녹화로 확인하세요: 프레임 드랍과 긴 작업은 DevTools Performance 패널, 슬로 모션은 Animations 패널. 원격 디버깅으로 실제 중급폰에서 프로파일링하세요. 데스크톱의 CPU 스로틀링은 느린 CPU를 흉내 낼 뿐 약한 GPU나 작은 메모리는 흉내 내지 못합니다.
 
-### Phase 3: Report
+### 3단계: 보고
 
-For each finding:
+발견 사항마다:
 
 ```
-**[Element]**: `file.tsx:42`
-Cause: [which of the causes above]
-Before: `transition: all 200ms` (animates `padding`, triggers layout)
-After: `transition: transform 200ms` with `scale(0.97)`
-Verified: from code / needs a device recording
+**[요소]**: `file.tsx:42`
+원인: [위 원인 중 무엇]
+이전: `transition: all 200ms` (`padding`을 애니메이션, 레이아웃 촉발)
+이후: `transition: transform 200ms` + `scale(0.97)`
+확인: 코드로 확인 / 기기 녹화 필요
 ```
 
-Order findings by cost: layout before paint, busy-main-thread before idle. Then stop. Apply fixes when asked.
+발견 사항은 비용 순으로 정렬하세요: 페인트보다 레이아웃, 유휴보다 바쁜 메인 스레드. 그리고 멈추세요. 요청이 있으면 수정을 적용하세요.
 
 ---
 
-Before/after examples and docs for this skill: https://aiforui.dev/skills/animation-performance
+이 스킬의 전후 비교 예시와 문서: https://aiforui.dev/skills/animation-performance
