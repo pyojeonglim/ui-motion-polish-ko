@@ -1,183 +1,183 @@
 ---
 name: animation-vocabulary
-description: Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term ("the bouncy thing when a popover opens" → Pop in; "the iOS rubber-band scroll" → Rubber-banding). Use when the user asks "what's it called when…", or describes a motion effect without knowing its name and wants the right word to prompt an AI or designer with. For naming an effect, not designing or building one.
+description: "Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term (\"the bouncy thing when a popover opens\" → Pop in; \"the iOS rubber-band scroll\" → Rubber-banding). Use when the user asks \"what's it called when…\", or describes a motion effect without knowing its name and wants the right word to prompt an AI or designer with. For naming an effect, not designing or building one. | 한국어: 웹 애니메이션이나 모션 효과를 두루뭉술하게 설명한 말을 정확한 용어로 바꿔 주는 역방향 조회 용어집(\"팝오버가 열릴 때 퐁 하고 튀는 거\" → Pop in; \"iOS 고무줄 스크롤\" → Rubber-banding). 사용자가 \"이건 뭐라고 불러요…\"라고 묻거나, 이름을 모른 채 모션 효과를 설명하고 AI나 디자이너에게 프롬프트할 올바른 단어를 원할 때 사용합니다. 효과의 이름을 붙이는 일이지 설계하거나 만드는 일이 아닙니다."
 ---
 
-# Animation Vocabulary
+# 애니메이션 용어집 (Animation Vocabulary)
 
-## Initial Response
+## 첫 응답
 
-If the user runs this skill on its own, with no request attached, reply only with:
+사용자가 요청 없이 이 스킬만 단독으로 실행했다면, 아래 문장만 답하세요:
 
-> I'm ready to put a name to any motion effect you describe, my knowledge comes from Emil Kowalski's animation philosophy.
+> 설명해 주시는 어떤 모션 효과든 이름을 붙일 준비가 됐어요. 제 지식은 Emil Kowalski의 애니메이션 철학에서 나옵니다.
 
-Otherwise, start on the request.
+그 외에는 바로 요청부터 시작하세요.
 
-Turn a vague description of a motion or effect into the precise term, so the user knows what to ask for.
+모션이나 효과에 대한 두루뭉술한 설명을 정확한 용어로 바꿔서, 사용자가 무엇을 요청해야 하는지 알게 합니다.
 
-## Quick Start
+## 빠른 시작
 
-The user describes an effect loosely. You return the matching term(s) in this format:
+사용자가 효과를 느슨하게 설명합니다. 일치하는 용어를 이 형식으로 돌려주세요:
 
 ```
-**Stagger** — Animate several items one after another with a small delay between each, creating a cascade.
+**Stagger** — 여러 항목을 사이에 짧은 지연을 두고 차례로 애니메이션해 물결처럼 이어지게 하는 것.
 ```
 
-If several terms could fit, list the best match first, then 1–2 alternates with a one-line note on how they differ.
+여러 용어가 맞을 수 있으면 가장 잘 맞는 것을 먼저, 그다음 대안 1~2개를 차이가 뭔지 한 줄 메모와 함께 나열하세요.
 
-## Instructions
+## 지침
 
-1. **Read for intent, not keywords.** Users describe what they *see* or *feel* ("springy", "slides off", "draws itself in"), not the technical name. Map the sensation to the glossary below.
-2. **Quote the glossary verbatim.** Its descriptions are authoritative — use them as-is, don't paraphrase.
-3. **Disambiguate close terms.** When two compete (*Clip-path* vs *Mask*, *Pop in* vs *Bounce*, *Shared element transition* vs *Layout animation*), contrast them so the user can pick.
-4. **When nothing matches exactly,** name the closest term and say plainly it's an approximation, or describe the effect in the glossary's vocabulary (e.g. "that's a *stagger* of *scale-in* entrances").
-5. **Stay within this glossary.** If a term genuinely isn't here, say so rather than inventing one — though you may explain the concept using these words.
-6. **Keep it tight.** A naming question wants a name, not an essay. Lead with the term; expand only if asked.
+1. **키워드가 아니라 의도를 읽으세요.** 사용자는 기술 용어가 아니라 자기가 *보거나 느끼는 것*("용수철 같다", "슬쩍 미끄러진다", "스스로 그려진다")을 설명합니다. 느낌을 아래 용어집에 대응시키세요.
+2. **용어집 설명은 그대로 인용하세요.** 용어집의 설명이 기준입니다 — 있는 그대로 쓰고, 바꿔 말하지 마세요.
+3. **가까운 용어를 구분하세요.** 둘이 경쟁할 때(*Clip-path* vs *Mask*, *Pop in* vs *Bounce*, *Shared element transition* vs *Layout animation*) 서로 대조해 줘서 사용자가 고를 수 있게 하세요.
+4. **정확히 맞는 게 없을 때** 가장 가까운 용어를 대고 근사치라고 담백하게 말하거나, 용어집의 어휘로 효과를 설명하세요(예: "그건 *scale-in* 등장들이 *stagger*된 거예요").
+5. **이 용어집 안에 머무르세요.** 용어가 정말 여기 없으면 지어내지 말고 없다고 말하세요 — 다만 이 단어들로 개념을 설명할 수는 있습니다.
+6. **짧게.** 이름을 묻는 질문은 논설이 아니라 이름을 원합니다. 용어를 맨 앞에 두고, 요청이 있을 때만 풀어 주세요.
 
-## Examples
+## 예시
 
-**Example 1 — feel-based**
-User: "What's it called when a popover seems to grow out of the button you clicked instead of from its middle?"
-Output:
+**예시 1 — 느낌 기반**
+사용자: "팝오버가 중앙에서 나오는 게 아니라 방금 누른 버튼에서 자라나는 것처럼 보이는 거, 뭐라고 불러요?"
+출력:
 ```
-**Origin-aware animation** — An element animates out of its trigger, like a popover growing from the button that opened it instead of from its own center which is the default in CSS.
-```
-
-**Example 2 — disambiguation**
-User: "The thing where one image turns into another image."
-Output:
-```
-**Morph** — One shape smoothly turns into another shape, e.g. Dynamic Island.
-
-Close alternates:
-- **Crossfade** — if they simply fade over each other in the same spot.
-- **Shared element transition** — if an element travels and transforms from one position into another.
+**Origin-aware animation** — 요소가 트리거에서부터 애니메이션되는 것. 팝오버가 CSS 기본값인 자기 중앙이 아니라 그것을 연 버튼에서 자라나는 것처럼.
 ```
 
-**Example 3 — physics feel**
-User: "That iOS scroll where it resists and snaps back when you pull too far."
-Output:
+**예시 2 — 구분**
+사용자: "이미지 하나가 다른 이미지로 바뀌는 거."
+출력:
 ```
-**Rubber-banding** — Resistance and snap-back when you drag past a boundary (the iOS overscroll feel).
+**Morph** — 한 도형이 다른 도형으로 매끄럽게 바뀌는 것, 예: 다이나믹 아일랜드.
+
+가까운 대안:
+- **Crossfade** — 같은 자리에서 둘이 그냥 서로 겹쳐 페이드되는 거라면.
+- **Shared element transition** — 요소가 한 위치에서 다른 위치로 이동하며 변형되는 거라면.
 ```
 
-## Glossary
+**예시 3 — 물리 느낌**
+사용자: "너무 세게 당기면 버티다가 스냅백하는 그 iOS 스크롤."
+출력:
+```
+**Rubber-banding** — 경계를 넘겨 끌 때의 저항과 되돌아옴(그 iOS 오버스크롤 느낌).
+```
 
-### Entrances & Exits — how elements appear and disappear
-- **Fade in / Fade out** — Element appears or disappears by changing opacity.
-- **Slide in** — Element enters by sliding in from off-screen (left, right, top, or bottom).
-- **Scale in** — Element grows from smaller to full size as it appears, often paired with a fade.
-- **Pop in** — Element appears with a slight overshoot, like it bounces into place.
-- **Reveal** — Content is uncovered gradually, often by animating a clip-path or mask.
-- **Enter / Exit** — The animation an element plays when it's added to or removed from the screen.
+## 용어집
 
-### Sequencing & Timing — coordinating multiple elements or moments
-- **Keyframes** — Defined points in an animation (0%, 50%, 100%) that the browser fills the gaps between.
-- **Interpolation / Tween** — Generating all the in-between frames between a start and end value, so motion is continuous.
-- **Stagger** — Animate several items one after another with a small delay between each, creating a cascade.
-- **Orchestration** — Deliberately timing multiple animations so they feel like one coordinated motion.
-- **Delay** — Time before an animation starts.
-- **Duration** — How long an animation takes.
-- **Fill mode** — Whether an element keeps its first or last frame's styles before the animation starts or after it ends (e.g. forwards).
-- **Stepped animation** — An animation that is divided into discrete steps, like a countdown timer.
+### 등장과 퇴장 — 요소가 어떻게 나타나고 사라지는가
+- **Fade in / Fade out** — 불투명도를 바꿔 요소가 나타나거나 사라지는 것.
+- **Slide in** — 요소가 화면 밖(왼쪽, 오른쪽, 위, 아래)에서 슬라이드해 들어오는 것.
+- **Scale in** — 요소가 나타날 때 작은 크기에서 전체 크기로 자라는 것, 보통 페이드와 함께.
+- **Pop in** — 요소가 살짝 오버슈트하며 나타나는 것, 튀어서 제자리에 앉는 느낌.
+- **Reveal** — clip-path나 마스크를 애니메이션해 콘텐츠가 서서히 드러나는 것.
+- **Enter / Exit** — 요소가 화면에 추가되거나 제거될 때 재생하는 애니메이션.
 
-### Movement & Transforms — changing an element's position, size, or angle
-- **Translate** — Move an element along the X or Y axis.
-- **Scale** — Make an element bigger or smaller.
-- **Rotate** — Spin an element around a point.
-- **Skew** — Slant an element along the X or Y axis, shearing it out of its rectangular shape.
-- **3D tilt / Flip** — Rotate in 3D space (rotateX / rotateY) to add depth.
-- **Perspective** — How strong the 3D effect looks — a lower value exaggerates depth, like the viewer is closer.
-- **Transform origin** — The anchor point a scale or rotation grows or spins from.
-- **Origin-aware animation** — An element animates out of its trigger, like a popover growing from the button that opened it instead of from its own center which is the default in CSS.
+### 순서와 타이밍 — 여러 요소나 순간을 조율하는 것
+- **Keyframes** — 애니메이션의 정의된 지점(0%, 50%, 100%)이고 브라우저가 그 사이를 채우는 것.
+- **Interpolation / Tween** — 시작 값과 끝 값 사이의 모든 중간 프레임을 생성해 모션이 연속되게 하는 것.
+- **Stagger** — 여러 항목을 사이에 짧은 지연을 두고 차례로 애니메이션해 물결처럼 이어지게 하는 것.
+- **Orchestration** — 여러 애니메이션의 타이밍을 의도적으로 맞춰 하나의 조율된 모션처럼 느껴지게 하는 것.
+- **Delay** — 애니메이션이 시작되기 전까지의 시간.
+- **Duration** — 애니메이션이 걸리는 시간.
+- **Fill mode** — 애니메이션 시작 전이나 끝난 뒤 요소가 첫 프레임 또는 마지막 프레임의 스타일을 유지하는지(예: forwards).
+- **Stepped animation** — 카운트다운 타이머처럼 이산적인 단계로 나뉜 애니메이션.
 
-### Transitions Between States — connecting one state, view, or element to another
-- **Crossfade** — One element fades out as another fades in, in the same spot.
-- **Continuity transition** — A change that keeps the user oriented by visually connecting before and after. For example, making the same rectangle bigger and smaller.
-- **Morph** — One shape smoothly turns into another shape, e.g. Dynamic Island.
-- **Shared element transition** — An element travels and transforms from one position into another, like a thumbnail expanding into a card.
-- **Layout animation** — When an element's size or position changes, it animates to the new spot instead of snapping.
-- **Accordion / Collapse** — A section smoothly expands and collapses its height to show or hide content.
-- **Direction-aware transition** — Content slides one way going forward and the opposite way going back, so navigation has a sense of direction.
+### 이동과 변형 — 요소의 위치, 크기, 각도를 바꾸는 것
+- **Translate** — 요소를 X 또는 Y축을 따라 이동.
+- **Scale** — 요소를 크게 하거나 작게.
+- **Rotate** — 요소를 한 점 주위로 회전.
+- **Skew** — 요소를 X 또는 Y축을 따라 기울여 직사각형 모양에서 밀어내기.
+- **3D tilt / Flip** — 3D 공간에서 회전(rotateX / rotateY)해 깊이를 더하기.
+- **Perspective** — 3D 효과가 얼마나 강하게 보이는지 — 값이 낮을수록 보는 사람이 더 가까이 있는 것처럼 깊이가 과장됨.
+- **Transform origin** — 스케일이나 회전이 자라나거나 도는 기준점.
+- **Origin-aware animation** — 요소가 트리거에서부터 애니메이션되는 것. 팝오버가 CSS 기본값인 자기 중앙이 아니라 그것을 연 버튼에서 자라나는 것처럼.
 
-### Scroll — motion tied to scrolling or navigating between views
-- **Scroll reveal** — Elements fade or slide into place as they enter the viewport.
-- **Scroll-driven animation** — An animation whose progress is tied directly to scroll position.
-- **Parallax** — Background and foreground move at different speeds while scrolling, creating depth.
-- **Page transition** — An animation that plays when navigating from one page or route to another.
-- **View transition** — The browser morphs between two states or pages, connecting shared elements.
+### 상태 사이의 전환 — 한 상태, 뷰, 요소를 다른 것에 연결하는 것
+- **Crossfade** — 같은 자리에서 한 요소가 페이드아웃되는 동안 다른 요소가 페이드인되는 것.
+- **Continuity transition** — 전과 후를 시각적으로 연결해 사용자의 방향 감각을 지켜 주는 변화. 예를 들어 같은 사각형을 키웠다 줄였다 하기.
+- **Morph** — 한 도형이 다른 도형으로 매끄럽게 바뀌는 것, 예: 다이나믹 아일랜드.
+- **Shared element transition** — 요소가 한 위치에서 다른 위치로 이동하며 변형되는 것, 썸네일이 카드로 확장되는 것처럼.
+- **Layout animation** — 요소의 크기나 위치가 바뀔 때 툭 바뀌지 않고 새 자리로 애니메이션되는 것.
+- **Accordion / Collapse** — 섹션이 높이를 매끄럽게 펼치고 접어 콘텐츠를 보여 주거나 숨기는 것.
+- **Direction-aware transition** — 앞으로 갈 때는 한 방향으로, 뒤로 갈 때는 반대 방향으로 콘텐츠가 슬라이드되어 내비게이션에 방향감이 생기는 것.
 
-### Feedback & Interaction — responding to the user's actions
-- **Hover effect** — Visual change when the cursor moves over an element.
-- **Press / Tap feedback** — A subtle scale-down when an element is clicked, so it feels physical.
-- **Hold to confirm** — A progress effect that fills up while the user holds a button.
-- **Drag** — Moving an element by grabbing it, often with momentum when released.
-- **Drag to reorder** — Dragging items in a list to rearrange them, while the others shift to make room.
-- **Swipe to dismiss** — Dragging an element off-screen to close it, like a drawer or toast.
-- **Rubber-banding** — Resistance and snap-back when you drag past a boundary (the iOS overscroll feel).
-- **Shake / Wiggle** — A quick side-to-side jitter signaling an error or rejected input.
-- **Ripple** — A circle expanding from the point of a tap, confirming the press.
+### 스크롤 — 스크롤이나 뷰 사이 이동에 묶인 모션
+- **Scroll reveal** — 요소가 뷰포트에 들어올 때 페이드되거나 슬라이드해 자리 잡는 것.
+- **Scroll-driven animation** — 진행률이 스크롤 위치에 직접 묶인 애니메이션.
+- **Parallax** — 스크롤하는 동안 배경과 전경이 다른 속도로 움직여 깊이를 만드는 것.
+- **Page transition** — 한 페이지나 라우트에서 다른 곳으로 이동할 때 재생되는 애니메이션.
+- **View transition** — 브라우저가 두 상태나 페이지 사이를 모프하며 공유 요소를 연결하는 것.
 
-### Easing — how speed changes over an animation
-- **Easing** — The rate at which an animation speeds up or slows down.
-- **Ease-out** — Starts fast, ends slow. The default for most UI and anything responding to the user.
-- **Ease-in** — Starts slow, ends fast. Usually avoided; can feel sluggish.
-- **Ease-in-out** — Slow, fast, slow. Good for elements already on screen moving from A to B.
-- **Linear** — Constant speed. Avoid for UI; reserve for spinners or marquees.
-- **Cubic-bezier** — A custom easing curve you define for precise control.
-- **Asymmetric easing** — A curve that accelerates and decelerates at different rates. Feels more alive than a symmetric one.
+### 피드백과 상호작용 — 사용자 동작에 반응하는 것
+- **Hover effect** — 커서가 요소 위로 이동할 때의 시각적 변화.
+- **Press / Tap feedback** — 클릭할 때 살짝 줄어들어 물리적으로 느껴지게 하는 것.
+- **Hold to confirm** — 버튼을 누르고 있는 동안 진행 효과가 차오르는 것.
+- **Drag** — 잡아서 요소를 움직이는 것, 보통 놓을 때 관성이 붙음.
+- **Drag to reorder** — 목록 항목을 끌어 순서를 바꾸는 동안 나머지가 비켜 자리를 만드는 것.
+- **Swipe to dismiss** — 드로어나 토스트처럼 요소를 화면 밖으로 끌어 닫는 것.
+- **Rubber-banding** — 경계를 넘겨 끌 때의 저항과 되돌아옴(그 iOS 오버스크롤 느낌).
+- **Shake / Wiggle** — 에러나 거절된 입력을 알리는 빠른 좌우 흔들림.
+- **Ripple** — 탭한 지점에서 퍼지는 원으로 누름을 확인해 주는 것.
 
-### Spring Animations — physics-based motion as an alternative to fixed-duration easing
-- **Spring** — Motion driven by physics (tension, mass, damping) rather than a set duration.
-- **Stiffness / Tension** — How strongly the spring pulls toward its target. Higher feels snappier.
-- **Damping** — How quickly a spring settles. Lower damping means more bounce and oscillation.
-- **Mass** — How heavy the animated element feels. More mass makes it slower and more sluggish.
-- **Bounce** — A spring that overshoots and settles, adding playfulness.
-- **Perceptual duration** — How long a spring takes to look finished, even though it keeps micro-settling underneath.
-- **Momentum** — Motion that carries velocity, especially after a drag or interruption.
-- **Velocity** — How fast and in which direction an element is moving. A spring carries it into the next animation when interrupted, so a flicked element keeps its speed.
-- **Interruptible animation** — An animation that can be smoothly redirected mid-flight instead of finishing first.
+### 이징 — 애니메이션 동안 속도가 어떻게 변하는가
+- **Easing** — 애니메이션이 빨라지거나 느려지는 비율.
+- **Ease-out** — 빠르게 시작해 느리게 끝남. 대부분의 UI와 사용자에 반응하는 모든 것의 기본값.
+- **Ease-in** — 느리게 시작해 빠르게 끝남. 보통 피함; 굼뜨게 느껴질 수 있음.
+- **Ease-in-out** — 느리게, 빠르게, 느리게. 이미 화면에 있는 요소가 A에서 B로 이동할 때 좋음.
+- **Linear** — 일정한 속도. UI에는 피하고 스피너나 마퀴용으로 남겨 둠.
+- **Cubic-bezier** — 정밀한 제어를 위해 직접 정의하는 사용자 지정 이징 곡선.
+- **Asymmetric easing** — 가속과 감속을 다른 비율로 하는 곡선. 대칭 곡선보다 더 살아 있게 느껴짐.
 
-### Looping & Ambient Motion — animations that run on their own
-- **Marquee** — Text or content that scrolls continuously in a loop.
-- **Loop** — An animation that repeats, a set number of times or infinitely.
-- **Alternate (yoyo)** — A loop that plays forward then reverses each iteration, instead of jumping back to the start.
-- **Orbit** — An element circling around another in a continuous path.
-- **Pulse** — A gentle repeating scale or opacity change to draw attention.
-- **Float** — A gentle, continuous up-and-down drift that makes a static element feel alive and weightless.
-- **Idle animation** — Subtle motion that plays while an element is just sitting there, waiting to be interacted with.
+### 스프링 애니메이션 — 고정 지속시간 이징 대신 물리 기반 모션
+- **Spring** — 정해진 지속시간이 아니라 물리(장력, 질량, 감쇠)로 구동되는 모션.
+- **Stiffness / Tension** — 스프링이 목표를 향해 얼마나 세게 당기는지. 높을수록 더 경쾌함.
+- **Damping** — 스프링이 얼마나 빨리 자리 잡는지. 감쇠가 낮을수록 바운스와 진동이 많음.
+- **Mass** — 애니메이션되는 요소가 얼마나 무겁게 느껴지는지. 질량이 클수록 더 느리고 굼뜸.
+- **Bounce** — 스프링이 목표를 넘었다가 자리 잡으며 장난기를 더하는 것.
+- **Perceptual duration** — 스프링이 보기에 끝난 듯 느껴질 때까지의 시간, 밑에서는 미세하게 계속 자리 잡고 있어도.
+- **Momentum** — 속도를 이어받는 모션, 특히 드래그나 중단 뒤에.
+- **Velocity** — 요소가 얼마나 빠르게 어느 방향으로 움직이는지. 중단될 때 스프링이 다음 애니메이션으로 이어받으므로 튕긴 요소는 속도를 유지함.
+- **Interruptible animation** — 먼저 끝내는 대신 비행 중간에 매끄럽게 방향을 바꿀 수 있는 애니메이션.
 
-### Polish & Effects — the small touches that separate good from great
-- **Blur** — A blur filter used to soften an element or mask tiny imperfections.
-- **Clip-path** — Clipping an element to a shape, used for reveals, masks, and before/after sliders.
-- **Mask** — Hiding or revealing parts of an element using a shape or gradient — like clip-path, but with soft, fadeable edges.
-- **Before / after slider** — A draggable divider that wipes between two overlaid images to compare them.
-- **Line drawing** — An SVG path that draws itself in, like an invisible pen tracing it.
-- **Text morph** — Text that animates character by character when it changes, drawing attention to the new value.
-- **Skeleton / Shimmer** — A placeholder with a moving sheen shown while content loads.
-- **Number ticker** — Digits rolling or counting up to a value.
-- **Tabular numbers** — Fixed-width digits so numbers don't shift around as they change. Essential for tickers, timers, and counters.
-- **Typewriter** — Text appearing one character at a time, as if being typed.
+### 반복과 주변 모션 — 스스로 도는 애니메이션
+- **Marquee** — 텍스트나 콘텐츠가 루프로 계속 흐르는 것.
+- **Loop** — 정해진 횟수나 무한으로 반복되는 애니메이션.
+- **Alternate (yoyo)** — 매 반복마다 앞으로 재생한 뒤 뒤로 되돌아가는 루프, 시작으로 툭 뛰지 않음.
+- **Orbit** — 한 요소가 다른 요소 주위를 연속 경로로 도는 것.
+- **Pulse** — 시선을 끌기 위한 은은한 반복 스케일이나 불투명도 변화.
+- **Float** — 정적인 요소가 살아 있고 무게가 없는 듯 느껴지게 하는 은은하고 연속적인 위아래 떠다님.
+- **Idle animation** — 요소가 그냥 앉아 상호작용을 기다리는 동안 재생되는 미묘한 모션.
 
-### Performance — what keeps motion smooth instead of stuttering
-- **Frame rate (FPS)** — Frames drawn per second. 60fps is the baseline for smooth motion; 120fps on newer displays.
-- **Jank** — Visible stutter when the browser drops frames because it can't keep up with the animation.
-- **Dropped frame** — A frame the browser missed its deadline to draw, causing a tiny hitch in motion.
-- **Compositing** — Letting the GPU move or fade an element on its own layer without redoing layout or paint.
-- **will-change** — A CSS hint that an element is about to animate, so the browser can promote it to its own layer ahead of time.
-- **Layout thrashing** — Reading layout (`offsetHeight`, `getBoundingClientRect`) right after writing styles, repeatedly, forcing the browser to recalculate layout synchronously each time.
+### 다듬기와 효과 — 좋은 것과 훌륭한 것을 가르는 작은 손길
+- **Blur** — 요소를 부드럽게 하거나 작은 결점을 가리기 위한 블러 필터.
+- **Clip-path** — 요소를 모양대로 잘라 내기. 리빌, 마스크, 전후 비교 슬라이더에 쓰임.
+- **Mask** — 모양이나 그라디언트로 요소 일부를 숨기거나 드러내기 — clip-path 같지만 가장자리가 부드럽고 페이드됨.
+- **Before / after slider** — 겹친 두 이미지 사이를 쓸어 넘겨 비교하는 끌 수 있는 구분선.
+- **Line drawing** — 보이지 않는 펜이 따라 그리듯 SVG 경로가 스스로 그려지는 것.
+- **Text morph** — 텍스트가 바뀔 때 글자 단위로 애니메이션되어 새 값으로 시선을 끄는 것.
+- **Skeleton / Shimmer** — 콘텐츠가 로드되는 동안 움직이는 광택이 도는 자리표시자.
+- **Number ticker** — 숫자가 굴러가거나 값까지 카운트업하는 것.
+- **Tabular numbers** — 숫자가 바뀔 때 위치가 흔들리지 않게 고정폭 숫자를 쓰는 것. 티커, 타이머, 카운터에 필수.
+- **Typewriter** — 타이핑하듯 한 글자씩 나타나는 텍스트.
 
-### Principles to Know — concepts that guide when and how to animate
-- **Purposeful animation** — Motion should serve a function — orient, give feedback, show relationships — not just decorate.
-- **Anticipation** — A small wind-up in the opposite direction before a move, hinting at what's about to happen.
-- **Follow-through** — Parts of an element keep moving and settle slightly after the main motion stops, adding weight.
-- **Squash & stretch** — Deforming an element as it moves to convey weight, speed, and flexibility.
-- **Perceived performance** — The right animation makes an interface feel faster, even when it isn't.
-- **Frequency of use** — The more often a user sees an animation, the shorter and subtler it should be.
-- **Spatial consistency** — Animating so an element keeps its identity and position across states, so users never lose track of where things went.
-- **Hardware acceleration** — Animating transform and opacity lets the GPU keep motion smooth.
-- **Reduced motion** — Respecting the user's prefers-reduced-motion setting by toning down or removing motion.
+### 성능 — 모션이 끊기지 않고 매끄럽게 유지되게 하는 것
+- **Frame rate (FPS)** — 초당 그려지는 프레임 수. 60fps가 매끄러운 모션의 기준선; 최신 디스플레이는 120fps.
+- **Jank** — 브라우저가 애니메이션을 따라가지 못해 프레임을 떨어뜨릴 때 보이는 버벅임.
+- **Dropped frame** — 브라우저가 제 시간에 그리지 못한 프레임, 모션에 작은 걸림을 일으킴.
+- **Compositing** — 레이아웃이나 페인트를 다시 하지 않고 GPU가 자기 레이어에서 요소를 움직이거나 페이드하게 하는 것.
+- **will-change** — 요소가 곧 애니메이션된다는 CSS 힌트. 브라우저가 미리 자기 레이어로 승격할 수 있음.
+- **Layout thrashing** — 스타일을 쓴 직후에 레이아웃을 읽고(`offsetHeight`, `getBoundingClientRect`) 그걸 반복해 매번 브라우저가 동기적으로 레이아웃을 재계산하게 만드는 것.
+
+### 알아 둘 원칙 — 언제 어떻게 애니메이션할지 이끄는 개념
+- **Purposeful animation** — 모션은 장식이 아니라 기능 — 방향 안내, 피드백, 관계 표시 — 을 해야 함.
+- **Anticipation** — 움직이기 전에 반대 방향으로 살짝 예비 동작을 해 곧 일어날 일을 암시하는 것.
+- **Follow-through** — 주 모션은 멈춘 뒤에도 요소의 일부가 조금 더 움직이며 자리 잡아 무게감을 더하는 것.
+- **Squash & stretch** — 요소가 움직일 때 모양을 변형해 무게, 속도, 유연성을 전달하는 것.
+- **Perceived performance** — 맞는 애니메이션이 아니어도 인터페이스를 더 빠르게 느껴지게 함.
+- **Frequency of use** — 사용자가 애니메이션을 자주 볼수록 더 짧고 은은해야 함.
+- **Spatial consistency** — 요소가 상태 사이에서 정체성과 위치를 유지하도록 애니메이션해 사용자가 무엇이 어디로 갔는지 놓치지 않게 하는 것.
+- **Hardware acceleration** — transform과 opacity를 애니메이션하면 GPU가 모션을 매끄럽게 유지할 수 있음.
+- **Reduced motion** — 사용자의 prefers-reduced-motion 설정을 존중해 모션을 줄이거나 없애는 것.
 
 ---
 
-Before/after examples and docs for this skill: https://aiforui.dev/skills/animation-vocabulary
+이 스킬의 전후 비교 예시와 문서: https://aiforui.dev/skills/animation-vocabulary
