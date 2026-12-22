@@ -1,57 +1,57 @@
 ---
 name: gestures
-description: Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. Use when building or fixing anything the user drags, swipes, flings, holds, or dismisses with a gesture — drawers, sheets, swipe-to-dismiss toasts and cards, drag-to-reorder, pull-to-refresh, hold-to-confirm — or when a gesture feels laggy, disconnected from the finger, jumps on release, or can't be caught mid-animation. Triggers on — gesture, drag, swipe, fling, sheet, snap points, Base UI Drawer, Vaul, Motion drag props, rubber-band, pull to refresh, hold to delete, touch-action, "doesn't follow my finger", "jumps when I let go", "can't grab it mid-animation".
+description: "Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. Use when building or fixing anything the user drags, swipes, flings, holds, or dismisses with a gesture — drawers, sheets, swipe-to-dismiss toasts and cards, drag-to-reorder, pull-to-refresh, hold-to-confirm — or when a gesture feels laggy, disconnected from the finger, jumps on release, or can't be caught mid-animation. Triggers on — gesture, drag, swipe, fling, sheet, snap points, Base UI Drawer, Vaul, Motion drag props, rubber-band, pull to refresh, hold to delete, touch-action, \"doesn't follow my finger\", \"jumps when I let go\", \"can't grab it mid-animation\". | 한국어: 손가락을 1:1로 따라가고 중간에 끊어도 잡을 수 있는 드래그·스와이프·시트 상호작용을 만듭니다. 사용자가 드래그·스와이프·플링·길게 누르기·제스처로 닫는 것을 만들거나 고칠 때 — 드로어, 시트, 스와이프로 닫는 토스트와 카드, 드래그로 순서 바꾸기, 당겨서 새로고침, 길게 눌러 확인 — 또는 제스처가 느리거나, 손가락과 분리돼 있거나, 놓을 때 튀거나, 애니메이션 중간에 잡히지 않을 때 사용합니다. 트리거: gesture, drag, swipe, fling, sheet, snap points, Base UI Drawer, Vaul, Motion drag props, rubber-band, pull to refresh, hold to delete, touch-action, \"손가락을 안 따라와요\", \"놓으면 튀어요\", \"애니메이션 중간에 못 잡아요\"."
 ---
 
-# Gesture-Driven UI
+# 제스처 기반 UI (Gesture-Driven UI)
 
-How to build gestures that feel physical. A gesture is direct manipulation: while the finger is down, the UI is the finger; the moment it lifts, physics takes over. Every rule below follows from that split.
+물리적으로 느껴지는 제스처를 만드는 법. 제스처는 직접 조작(direct manipulation)입니다: 손가락이 내려가 있는 동안 UI는 손가락이고, 손가락이 떨어지는 순간 물리가 이어받습니다. 아래 모든 규칙은 이 나뉨에서 나옵니다.
 
-## First decision: build it, or use a solution that exists?
+## 첫 결정: 직접 만들 것인가, 이미 있는 해법을 쓸 것인가?
 
-Doing a drawer gesture *right* means momentum-based dragging, overlay opacity matched to drag progress, velocity-aware dismissal, focus trapping, and Escape-to-close. That is weeks of edge cases, not an afternoon. **For a bottom sheet / drawer, default to [Base UI's Drawer](https://base-ui.com/react/components/drawer)** (`@base-ui/react/drawer`): swipe-to-dismiss, snap points, and focus trapping, because this is hard to hand-roll. If the project already uses another drawer library, such as Vaul, keep it. Build the gesture yourself only when no library covers the interaction (custom swipe cards, bespoke drag interactions). When unsure, read `../pick-ui-library/SKILL.md`.
+드로어 제스처를 *제대로* 하려면 관성 기반 드래그, 드래그 진행률에 맞춘 오버레이 불투명도, 속도를 반영한 닫기, 포커스 트래핑, Escape로 닫기가 필요합니다. 그건 오후 한나절이 아니라 몇 주 동안의 엣지 케이스입니다. **바텀 시트/드로어는 기본적으로 [Base UI의 Drawer](https://base-ui.com/react/components/drawer)**(`@base-ui/react/drawer`)를 쓰세요: 스와이프로 닫기, 스냅 포인트, 포커스 트래핑까지 있고, 직접 굴리기에는 어렵습니다. 프로젝트가 이미 Vaul 같은 다른 드로어 라이브러리를 쓰고 있다면 그대로 두세요. 제스처를 직접 만드는 건 어떤 라이브러리도 그 상호작용을 덮지 못할 때만입니다(커스텀 스와이프 카드, 맞춤형 드래그 상호작용). 헷갈리면 `../pick-ui-library/SKILL.md`를 읽으세요.
 
-## The two phases of every gesture
+## 모든 제스처의 두 단계
 
-Walk this split for any gesture you build. Mixing the phases up is the #1 cause of gestures that feel wrong.
+어떤 제스처를 만들든 이 나뉨을 따라가세요. 단계를 섞는 것이 제스처가 잘못 느껴지는 1번 원인입니다.
 
 ```
-Is the pointer currently down?
-├── Yes → TRACK phase: position maps 1:1 to the pointer.
-│         No easing. No duration. No spring. The element IS the finger.
-└── No  → RELEASE phase: physics finishes the motion.
-          A spring seeded with the release velocity, or a CSS transition
-          when the component is CSS-only (Base UI Drawer, hold-to-confirm). Never a keyframe.
+포인터가 지금 내려가 있는가?
+├── 예 → TRACK 단계: 위치가 포인터에 1:1로 대응합니다.
+│         이징 없음. 지속시간 없음. 스프링 없음. 요소가 곧 손가락입니다.
+└── 아니오 → RELEASE 단계: 물리가 모션을 마무리합니다.
+              놓는 속도를 초기값으로 받은 스프링, 또는 컴포넌트가 CSS 전용일 때
+              (Base UI Drawer, 길게 눌러 확인) CSS 트랜지션. 키프레임은 절대 금지.
 ```
 
-### Track phase rules
+### TRACK 단계 규칙
 
-- **1:1 means 1:1.** Drive position from a `useMotionValue` (or direct `transform` writes), never a spring or a transition — a spring during tracking makes the element trail the finger and feel disconnected, like dragging something through syrup.
-- **Write `transform` directly on the dragged element.** Never update a CSS variable on a parent to move children: CSS variables are inheritable, so every change recalculates styles for all descendants. This exact bug made Vaul's drag laggy past ~20 list items; setting `transform` on the element fixed it.
-- **No React state per move event.** A re-render every pointermove drops frames. Motion values and direct style writes bypass the render cycle.
-- **Rubber-band at the edges.** Dragging past a boundary should move the element a fraction of the distance (Motion: `dragElastic` ≈ 0.2), not stop dead — hard stops feel like hitting a wall; resistance communicates "there's nothing further" physically.
+- **1:1은 정말 1:1입니다.** 위치는 `useMotionValue`(또는 직접 `transform` 쓰기)로 구동하고, 스프링이나 트랜지션은 절대 쓰지 마세요 — 추적 중 스프링을 쓰면 요소가 손가락 뒤를 따라가며 시럽 속에서 무언가를 끄는 것처럼 분리된 느낌이 납니다.
+- **드래그하는 요소에 `transform`을 직접 쓰세요.** 부모의 CSS 변수를 갱신해 자식을 움직이지 마세요: CSS 변수는 상속되므로 바뀔 때마다 모든 자손의 스타일이 다시 계산됩니다. 이 바로 그 버그 때문에 Vaul의 드래그가 목록 항목이 ~20개를 넘으면 버벅였고, 요소에 `transform`을 직접 설정해 고쳤습니다.
+- **이동 이벤트마다 React 상태를 쓰지 마세요.** pointermove마다 리렌더하면 프레임이 떨어집니다. 모션 값과 직접 스타일 쓰기는 렌더 사이클을 건너뜁니다.
+- **가장자리에서는 고무줄처럼.** 경계를 넘겨 드래그하면 요소는 이동 거리의 일부만큼만 움직여야 합니다(Motion: `dragElastic` ≈ 0.2) — 딱 멈추지 마세요. 딱 멈추면 벽에 부딪힌 느낌이고, 저항은 "더 없어요"를 물리적으로 전달합니다.
 
-### Release phase rules
+### RELEASE 단계 규칙
 
-- **Custom drags finish with a spring, seeded with the gesture's velocity.** The element should leave the finger at the speed it was moving. A fixed-duration ease here makes every fling land identically, which reads as fake.
-- **Dismiss on distance OR velocity.** Passing a distance threshold (~40–50% of travel) dismisses, but so does a fast flick over a short distance. In Motion, read both from `onDragEnd`'s `info.offset` and `info.velocity`. Distance-only thresholds make flicks feel ignored.
-- **Bounce belongs only at the end of a drag.** A drag applies force — like throwing a ball at a wall — so a slight bounce on release feels physical. The same element closed by a button press gets **zero** bounce: no force was applied. Keep bounce at 0.1–0.3, and remember bounce scales inversely with element size (smaller elements need more bounce to read the same).
-- **Snap-back is fast.** If the gesture doesn't pass the threshold, return quickly with the spring — a slow snap-back feels like the UI is disagreeing with the user in slow motion.
+- **커스텀 드래그는 제스처의 속도를 초기값으로 받은 스프링으로 끝냅니다.** 요소는 손가락이 움직이던 속도로 손가락을 떠나야 합니다. 여기서 고정 지속시간 이징을 쓰면 모든 플링이 똑같이 착지해 가짜처럼 보입니다.
+- **거리 또는 속도로 닫으세요.** 거리 임계값(이동 거리의 ~40–50%)을 넘으면 닫히지만, 짧은 거리 위로 빠르게 튕겨도 닫혀야 합니다. Motion에서는 `onDragEnd`의 `info.offset`과 `info.velocity`에서 둘 다 읽으세요. 거리만 보는 임계값은 튕김을 무시하게 만듭니다.
+- **바운스는 드래그 끝에서만.** 드래그는 힘을 가합니다 — 벽에 공을 던지는 것처럼 — 그래서 놓을 때 살짝 바운스하면 물리적으로 느껴집니다. 같은 요소를 버튼 누름으로 닫을 때는 **바운스 0**입니다: 힘이 가해지지 않았으니까요. 바운스는 0.1–0.3으로 두고, 바운스는 요소 크기에 반비례한다는 걸 기억하세요(작은 요소는 같은 느낌을 내려면 바운스가 더 커야 함).
+- **되돌아오기(snap-back)는 빠르게.** 임계값을 넘지 못한 제스처는 스프링으로 빨리 되돌아오세요 — 느린 되돌아오기는 UI가 슬로 모션으로 사용자에게 맞서는 느낌입니다.
 
-## Interruptibility is non-negotiable
+## 중단 가능성은 양보할 수 없습니다
 
-The user must be able to catch a sheet mid-close and drag it back. Springs allow this: when retargeted mid-flight they keep their current velocity, so the redirect is seamless. CSS `@keyframes` restart from zero and cannot be caught — this is why Sonner's early CSS enter animation made toasts jump when a second toast arrived. **Never use a keyframe animation on anything a gesture can touch.** CSS transitions and springs only.
+사용자는 시트가 닫히는 도중에 잡아서 다시 끌어올릴 수 있어야 합니다. 스프링은 이걸 허용합니다: 비행 중간에 목표를 바꿔도 현재 속도를 유지하므로 방향 전환이 매끄럽습니다. CSS `@keyframes`는 0에서 다시 시작하고 잡을 수 없습니다 — 그래서 Sonner의 초기 CSS 등장 애니메이션은 두 번째 토스트가 도착할 때 토스트가 튀었습니다. **제스처가 닿을 수 있는 것에는 키프레임 애니메이션을 절대 쓰지 마세요.** CSS 트랜지션과 스프링만입니다.
 
-## Linked values
+## 연결된 값
 
-The dragged element is rarely alone — an overlay fades, the page behind scales. Derive these from drag progress, don't animate them separately:
+드래그하는 요소는 혼자 있지 않습니다 — 오버레이는 흐려지고, 뒤 페이지는 스케일됩니다. 이것들은 드래그 진행률에서 파생시키고 따로 애니메이션하지 마세요:
 
 ```jsx
 const y = useMotionValue(0);
 const overlayOpacity = useTransform(y, [0, drawerHeight], [1, 0]);
 ```
 
-One source of truth means the overlay is always exactly as faded as the drawer is dismissed — including mid-gesture, including when the user reverses. Two separate animations drift apart the moment a gesture is interrupted.
+진실의 원천이 하나면 오버레이는 드로어가 닫힌 만큼 항상 정확히 흐려집니다 — 제스처 중간에도, 사용자가 방향을 되돌릴 때도. 따로 도는 애니메이션 둘은 제스처가 끊기는 순간 어긋나기 시작합니다.
 
 ## Motion drag props
 
@@ -71,47 +71,47 @@ const y = useMotionValue(0);
 />
 ```
 
-`dragMomentum` is on by default — right for a flung card, wrong for a simple reposition; disable it when the element should stop where the finger stops. The example above disables it because `onDragEnd` hands the release to its own spring. `dragConstraints` takes a ref or bounds object.
+`dragMomentum`은 기본으로 켜져 있습니다 — 던진 카드에는 맞고 단순한 위치 이동에는 틀립니다; 손가락이 멈추는 곳에서 요소가 멈춰야 하면 끄세요. 위 예시는 `onDragEnd`가 놓는 순간을 자체 스프링에 넘기므로 꺼 둡니다. `dragConstraints`는 ref 또는 경계 객체를 받습니다.
 
-## Sheets without springs: the iOS sheet curve
+## 스프링 없이 시트: iOS 시트 곡선
 
-Base UI's Drawer is unstyled, so its motion is yours to write. Use the curve Vaul uses to mimic the iOS sheet with pure CSS: `cubic-bezier(0.32, 0.72, 0, 1)` over **500ms**. The curve is extremely steep at the start — that's what lets a 500ms duration still feel snappy while landing with a spring-like gentle settle. Three rules for it:
+Base UI의 Drawer는 스타일이 없으니 모션은 직접 씁니다. Vaul이 iOS 시트를 순수 CSS로 흉내 내는 곡선을 쓰세요: **500ms** 동안 `cubic-bezier(0.32, 0.72, 0, 1)`. 이 곡선은 시작이 매우 가파릅니다 — 그래서 500ms 지속시간에도 경쾌하게 느껴지면서 스프링처럼 부드럽게 앉습니다. 세 가지 규칙:
 
-- A **small floating drawer** (not touching the screen edge) should override to ~200ms — the 500ms iOS timing only reads right on a full-width edge-attached sheet:
+- **작게 떠 있는 드로어**(화면 가장자리에 닿지 않음)는 ~200ms로 덮어써야 합니다 — 500ms iOS 타이밍은 전체 폭으로 가장자리에 붙은 시트에서만 제대로 읽힙니다:
   ```css
   .DrawerPopup    { transition: transform 0.2s cubic-bezier(0.165, 0.84, 0.44, 1); }
   .DrawerBackdrop { transition: opacity  0.2s cubic-bezier(0.165, 0.84, 0.44, 1); }
   ```
-- **The component must feel like a single entity.** If the drawer opens in 200ms, its height changes and content crossfades must live in the same timing family — one slow sub-animation makes the whole thing feel broken.
-- **No transition while the finger is down.** The popup has `data-swiping` during a drag, so turn the transition off there (`.DrawerPopup[data-swiping] { transition: none; }`), or the drawer trails the finger.
+- **컴포넌트가 하나의 실체처럼 느껴져야 합니다.** 드로어가 200ms에 열리면 높이 변화와 콘텐츠 크로스페이드도 같은 타이밍 계열이어야 합니다 — 느린 하위 애니메이션 하나가 전체를 고장 난 느낌으로 만듭니다.
+- **손가락이 내려가 있는 동안은 트랜지션 없음.** 드래그 중 팝업에는 `data-swiping`이 붙으니 거기서 트랜지션을 끄세요(`.DrawerPopup[data-swiping] { transition: none; }`), 아니면 드로어가 손가락 뒤를 따라갑니다.
 
-Mark interactive children with `data-base-ui-swipe-ignore` so pressing a button inside the drawer doesn't start a drag. On a widget that scrolls along one axis, like a horizontal row of chips, set it to `x` so vertical drags still move the drawer. With Vaul, the attribute is `data-vaul-no-drag`.
+상호작용 자식에는 `data-base-ui-swipe-ignore`를 붙여 드로어 안 버튼을 눌러도 드래그가 시작되지 않게 하세요. 칩의 가로 줄처럼 한 축으로 스크롤되는 위젯에는 `x`로 설정해 세로 드래그는 여전히 드로어를 움직이게 하세요. Vaul에서는 속성이 `data-vaul-no-drag`입니다.
 
-## Spatial consistency
+## 공간적 일관성
 
-**An element dismisses in the direction it entered.** Sonner's toast slides up from the bottom, so swipe-down dismisses it — enter and exit share one axis, which is what makes the gesture feel discoverable and intuitive without instruction. A gesture that dismisses along an axis the element never moved on has to be learned; one that reverses the entrance is *felt*.
+**요소는 들어온 방향으로 닫힙니다.** Sonner의 토스트는 아래에서 올라오므로 아래로 스와이프하면 닫힙니다 — 등장과 퇴장이 한 축을 공유하고, 그래서 제스처가 안내 없이도 발견되고 직관적으로 느껴집니다. 요소가 한 번도 움직인 적 없는 축으로 닫히는 제스처는 배워야 하지만, 등장을 역으로 되돌리는 것은 *느껴집니다*.
 
-## Hold gestures are asymmetric
+## 길게 누르기 제스처는 비대칭입니다
 
-Hold-to-delete and similar press-and-hold interactions use **`linear`** during the hold — the animation visualizes time passing, and time passes linearly; any other curve lies about how long is left. On release before completion, snap back fast with `ease-out`. The deliberate phase is slow and honest; the cancel is instant. Symmetric timing here is a bug.
+길게 눌러 삭제 같은 누르고 유지하는 상호작용은 누르는 동안 **`linear`**를 씁니다 — 애니메이션이 시간이 지나는 것을 시각화하고, 시간은 선형으로 지나가니까요; 다른 곡선은 얼마나 남았는지에 대해 거짓말을 합니다. 완료 전에 놓으면 `ease-out`으로 빠르게 되돌아옵니다. 의도하는 단계는 느리고 정직하며, 취소는 즉각적입니다. 여기서 대칭 타이밍은 버그입니다.
 
-## Touch checklist
+## 터치 체크리스트
 
-Run through this for every gesture you ship:
+출시하는 모든 제스처에 대해 이걸 돌려 보세요:
 
-- **Test on a real phone** — hit the dev server by local IP. Trackpad simulation lies about touch, and a 60Hz desktop monitor hides opacity-transition roughness that a 120Hz phone shows.
-- **Hit targets ≥ 44×44px.** Enlarge small visual targets with an invisible `::before` hitbox instead of growing the layout.
-- **`touch-action`** on the drag axis (`touch-action: pan-x` for a vertical drag, etc.) so the browser doesn't fight the gesture with native scrolling.
-- **Gate hover effects** behind `@media (hover: hover) and (pointer: fine)` — touch fires phantom hovers on tap.
+- **실제 폰에서 테스트** — 로컬 IP로 개발 서버에 접속하세요. 트랙패드 시뮬레이션은 터치에 대해 거짓말을 하고, 60Hz 데스크톱 모니터는 120Hz 폰에서 보이는 불투명도 트랜지션 거칠기를 숨깁니다.
+- **히트 타깃 ≥ 44×44px.** 작은 시각적 타깃은 레이아웃을 키우는 대신 보이지 않는 `::before` 히트박스로 넓히세요.
+- **드래그 축에 `touch-action`**(세로 드래그면 `touch-action: pan-x` 등)을 붙여 브라우저가 네이티브 스크롤로 제스처에 맞서지 않게 하세요.
+- **호버 효과는 `@media (hover: hover) and (pointer: fine)` 뒤로 게이트**하세요 — 터치에서는 탭할 때 유령 호버가 발생합니다.
 
 ## Reduced motion
 
-Tracking is direct manipulation — the user is producing the motion — so it stays. What reduces: momentum flings, bounce, and any decorative motion around the gesture. On release under `prefers-reduced-motion`, settle with a short opacity/position change instead of a bouncy spring.
+추적은 직접 조작입니다 — 사용자가 모션을 만들고 있으니 — 그대로 둡니다. 줄어드는 것은: 관성 플링, 바운스, 제스처 주변의 장식 모션입니다. `prefers-reduced-motion`에서는 놓을 때 바운스 많은 스프링 대신 짧은 불투명도/위치 변화로 자리 잡으세요.
 
-## When it still feels wrong
+## 그래도 이상하게 느껴질 때
 
-A "weird" spring is usually fixed by increasing `damping`. A gesture that stutters is a performance problem — check the track-phase rules above first, then use the `animation-performance` skill. To diagnose a feeling you can't name, record the gesture and scrub it frame by frame.
+"이상한" 스프링은 보통 `damping`을 키우면 고쳐집니다. 제스처가 끊기면 성능 문제입니다 — 먼저 위의 TRACK 단계 규칙을 확인하고, 그다음 `animation-performance` 스킬을 쓰세요. 이름 붙이기 어려운 느낌을 진단하려면 제스처를 녹화하고 프레임 단위로 훑어 보세요.
 
 ---
 
-Before/after examples and docs for this skill: https://aiforui.dev/skills/gestures
+이 스킬의 전후 비교 예시와 문서: https://aiforui.dev/skills/gestures
